@@ -14,8 +14,14 @@ version = "0.2.1"
 primal = "0.3"
 
 [dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
 fasthash = "0.4"
 skeptic = "0.13"
+uuid = { version = "1", features = ["v4"] }
+
+[[bench]]
+name = "complexity"
+harness = false
 
 [build-dependencies]
 skeptic = "0.13"

@@ -63,3 +63,22 @@ fn main() {
     assert_eq!(m["bob"], "Wednesday");
 }
 ```
+
+## Complexity
+
+Time and space complexity of `Maglev::with_capacity()` (and `Maglev::new()`), where **N** is the number of nodes and **M** is the effective capacity (next prime >= requested capacity; defaults to `N * 100` when capacity is 0).
+
+| Phase | Time | Space |
+|---|---|---|
+| Prime sieve (`primal::Sieve`) | O(M log log M) | O(M) |
+| Permutation table construction | O(N * M) | O(N * M) |
+| Lookup table population | O(N * M) worst case, O(M) expected | O(N + M) |
+| **Total** | **O(N * M)** | **O(N * M)** |
+
+- **Prime sieve**: uses the Sieve of Eratosthenes to find the next prime >= capacity.
+- **Permutation table**: for each of the N nodes, a full permutation vector of length M is generated and stored in memory.
+- **Lookup table population**: fills M slots in round-robin across N nodes, skipping already-occupied entries. With good hash distribution the expected cost is O(M); in the worst case each node may scan up to M entries, giving O(N * M).
+
+The dominant cost is the permutation table, which is unconditionally O(N * M) in both time and space. The sieve term O(M log log M) is subsumed by O(N * M) for any N >= 1.
+
+Lookup via `get()` is **O(1)** — a single hash computation plus one table index.
